@@ -280,43 +280,6 @@ public class ClueScrollPlugin extends Plugin
 	}
 
 	@Subscribe
-	public void onVarClientIntChanged(VarClientIntChanged event)
-	{
-		if (event.getIndex() != VarClientID.MESLAYERMODE || client.getVarcIntValue(VarClientID.MESLAYERMODE) != 7 || clue == null) {
-			return;
-		}
-
-		String answer;
-		if (clue instanceof AnagramClue && ((AnagramClue) clue).getAnswerProvider() != null)
-			answer = ((AnagramClue) clue).getAnswerProvider().apply(this);
-		else if (clue instanceof CipherClue && ((CipherClue) clue).getAnswer() != null)
-			answer = ((CipherClue) clue).getAnswer();
-		else if (clue instanceof CrypticClue && ((CrypticClue) clue).getAnswer() != null)
-			answer = ((CrypticClue) clue).getAnswer();
-		else
-			answer = "";
-
-		if ("".equals(answer)) return;
-
-		clientThread.invokeLater(() -> {
-			Item[] items = client.getItemContainer(InventoryID.INV).getItems();
-			boolean hasChallengeScroll = false;
-			for (Item item : items)
-			{
-				if (itemManager.getItemComposition(item.getId()).getName().contains("Challenge scroll"))
-				{
-					hasChallengeScroll = true;
-					break;
-				}
-			}
-			if (hasChallengeScroll){
-				client.setVarcStrValue(VarClientID.MESLAYERINPUT, answer.replace(",",""));
-				client.runScript(222,"");
-			}
-		});
-	}
-
-	@Subscribe
 	public void onVarClientStrChanged(VarClientStrChanged e)
 	{
 		if (e.getIndex() != VarClientID.CHATINPUT)
@@ -795,6 +758,39 @@ public class ClueScrollPlugin extends Plugin
 		{
 			resetClue(false);
 		}
+
+		if (client.getVarcIntValue(VarClientID.MESLAYERMODE) != 7 || clue == null) {
+			return;
+		}
+
+		String answer;
+		if (clue instanceof AnagramClue && ((AnagramClue) clue).getAnswerProvider() != null)
+			answer = ((AnagramClue) clue).getAnswerProvider().apply(this);
+		else if (clue instanceof CipherClue && ((CipherClue) clue).getAnswer() != null)
+			answer = ((CipherClue) clue).getAnswer();
+		else if (clue instanceof CrypticClue && ((CrypticClue) clue).getAnswer() != null)
+			answer = ((CrypticClue) clue).getAnswer();
+		else
+			answer = "";
+
+		if ("".equals(answer)) return;
+
+		clientThread.invokeLater(() -> {
+			Item[] items = client.getItemContainer(InventoryID.INV).getItems();
+			boolean hasChallengeScroll = false;
+			for (Item item : items)
+			{
+				if (itemManager.getItemComposition(item.getId()).getName().contains("Challenge scroll"))
+				{
+					hasChallengeScroll = true;
+					break;
+				}
+			}
+			if (hasChallengeScroll){
+				client.setVarcStrValue(VarClientID.MESLAYERINPUT, answer.replace(",",""));
+				client.runScript(222,"");
+			}
+		});
 	}
 
 	@Subscribe
