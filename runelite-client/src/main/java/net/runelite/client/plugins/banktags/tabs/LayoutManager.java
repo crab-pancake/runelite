@@ -526,7 +526,7 @@ public class LayoutManager
 
 		// resize the bank scrollbar
 		// TODO: eventually i want it to update while the item is still being dragged. does this mean i have to use onDragHandler?
-		resizeBankContainerScrollbar(0, 0);
+		resizeBankContainerScrollbar(l);
 
 		saveLayout(l);
 		bankSearch.layoutBank();
@@ -646,11 +646,7 @@ public class LayoutManager
 					layout(layout);
 					scrollLayout(layout);
 
-					int height = getYForIndex(layout.getLayout().length) + BANK_ITEM_HEIGHT + BANK_ITEM_HEIGHT / 2;
-
-					// This is prior to bankmain_finishbuilding running, so the arguments are still on the stack. Overwrite
-					// argument int12 (7 from the end) which is the height passed to if_setscrollsize
-					client.getIntStack()[client.getIntStackSize() - 7] = height;
+					resizeBankContainerScrollbar(layout);
 				}
 			}
 		}
@@ -791,20 +787,31 @@ public class LayoutManager
 		}
 	}
 
-	private void resizeBankContainerScrollbar(int height, int lastHeight)
+	private void resizeBankContainerScrollbar(Layout l)
 	{
+		int rows = 2 + (l.size() - 1) / 8;
+//		log.debug("last index {}: {} rows",l.size(),rows);
+
+		Widget scrollbar = client.getWidget(InterfaceID.Bankmain.SCROLLBAR);
+		int minHeight = 200;
+		if (scrollbar != null){
+			minHeight = scrollbar.getHeight();
+		}
+
+		int height = Math.max(minHeight, (BANK_ITEM_Y_PADDING + BANK_ITEM_HEIGHT) * rows);
+
 		Widget container = client.getWidget(InterfaceID.Bankmain.ITEMS);
-
-		container.setScrollHeight(height); // This change requires the script below to run to take effect.
-
-		int itemContainerScroll = (height > lastHeight) ? height : container.getScrollY();
+//		log.debug("current size {}", container.getScrollHeight());
+//		log.debug("resize scroll bar to {}", height);
 
 		clientThread.invokeLater(() ->
+		{
+			container.setScrollHeight(height);
 			client.runScript(ScriptID.UPDATE_SCROLLBAR,
 				InterfaceID.Bankmain.SCROLLBAR,
 				InterfaceID.Bankmain.ITEMS,
-				itemContainerScroll)
-		);
+				container.getScrollY());
+		});
 	}
 
 	static int getYForIndex(int index) {

@@ -212,12 +212,13 @@ public class Layout
 
 	public void minimize()
 	{
-		int index = layout.length;
-//		while (layout[--index] == -1 && index > 0)
-//		{
-//			System.out.println("item at index "+index+" is -1");
-//		}
-//		System.out.println("item at index "+index+" is "+layout[index]);
+		int index = 0;
+		for (int i = 0; i < layout.length; i++){
+			if (layout[i] != -1){
+				index = i;
+			}
+		}
+
 		resize(index + 1);
 	}
 }
