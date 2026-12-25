@@ -524,10 +524,6 @@ public class LayoutManager
 
 		l.minimize();  // remove trailing -1 entries
 
-		// resize the bank scrollbar
-		// TODO: eventually i want it to update while the item is still being dragged. does this mean i have to use onDragHandler?
-		resizeBankContainerScrollbar(l);
-
 		saveLayout(l);
 		bankSearch.layoutBank();
 	}
@@ -646,6 +642,7 @@ public class LayoutManager
 					layout(layout);
 					scrollLayout(layout);
 
+					// TODO: eventually i want it to update while the item is still being dragged. does this mean i have to use onDragHandler?
 					resizeBankContainerScrollbar(layout);
 				}
 			}
@@ -789,8 +786,7 @@ public class LayoutManager
 
 	private void resizeBankContainerScrollbar(Layout l)
 	{
-		int rows = 2 + (l.size() - 1) / 8;
-//		log.debug("last index {}: {} rows",l.size(),rows);
+		int rows = 1 + (l.size() - 1) / 8;
 
 		Widget scrollbar = client.getWidget(InterfaceID.Bankmain.SCROLLBAR);
 		int minHeight = 200;
@@ -798,11 +794,9 @@ public class LayoutManager
 			minHeight = scrollbar.getHeight();
 		}
 
-		int height = Math.max(minHeight, (BANK_ITEM_Y_PADDING + BANK_ITEM_HEIGHT) * rows);
+		int height = Math.max(minHeight, (BANK_ITEM_Y_PADDING + BANK_ITEM_HEIGHT) * rows + 20);
 
 		Widget container = client.getWidget(InterfaceID.Bankmain.ITEMS);
-//		log.debug("current size {}", container.getScrollHeight());
-//		log.debug("resize scroll bar to {}", height);
 
 		clientThread.invokeLater(() ->
 		{
@@ -812,10 +806,6 @@ public class LayoutManager
 				InterfaceID.Bankmain.ITEMS,
 				container.getScrollY());
 		});
-	}
-
-	static int getYForIndex(int index) {
-		return ((index - 1) / 8) * BANK_ITEM_WIDTH;
 	}
 
 	private class DefaultLayout implements AutoLayout
