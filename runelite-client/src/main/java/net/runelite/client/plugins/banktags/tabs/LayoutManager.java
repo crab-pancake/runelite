@@ -640,10 +640,10 @@ public class LayoutManager
 				if (layout != null)
 				{
 					layout(layout);
-					scrollLayout(layout);
+//					scrollLayout(layout);
 
 					// TODO: eventually i want it to update while the item is still being dragged. does this mean i have to use onDragHandler?
-					resizeBankContainerScrollbar(layout);
+					resizeScrollbar(layout);
 				}
 			}
 		}
@@ -784,9 +784,12 @@ public class LayoutManager
 		}
 	}
 
-	private void resizeBankContainerScrollbar(Layout l)
+	private void resizeScrollbar(Layout l)
 	{
-		int rows = 1 + (l.size() - 1) / 8;
+		Widget container = client.getWidget(InterfaceID.Bankmain.ITEMS);
+		int scrollY = container.getScrollY();
+
+		int rows = 2 + (l.size() - 1) / 8;
 
 		Widget scrollbar = client.getWidget(InterfaceID.Bankmain.SCROLLBAR);
 		int minHeight = 200;
@@ -796,15 +799,13 @@ public class LayoutManager
 
 		int height = Math.max(minHeight, (BANK_ITEM_Y_PADDING + BANK_ITEM_HEIGHT) * rows + 20);
 
-		Widget container = client.getWidget(InterfaceID.Bankmain.ITEMS);
-
 		clientThread.invokeLater(() ->
 		{
 			container.setScrollHeight(height);
 			client.runScript(ScriptID.UPDATE_SCROLLBAR,
 				InterfaceID.Bankmain.SCROLLBAR,
 				InterfaceID.Bankmain.ITEMS,
-				container.getScrollY());
+				scrollY);
 		});
 	}
 
