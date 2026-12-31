@@ -29,6 +29,11 @@ import com.google.inject.Provides;
 import java.awt.Color;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
@@ -39,6 +44,7 @@ import net.runelite.api.events.BeforeRender;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 
@@ -58,9 +64,18 @@ public class SkyboxPlugin extends Plugin
 
 	private Skybox skybox;
 
+	private final Set<Integer> regions = new HashSet<>();
+
 	@Override
 	public void startUp() throws IOException
 	{
+		String[] splitted = config.customSkyboxRegions().split(",");
+		for (String s : splitted){
+			try {
+				regions.add(Integer.valueOf(s.strip()));
+			}
+			catch (NumberFormatException ignored){}
+		}
 		try (InputStream in = SkyboxPlugin.class.getResourceAsStream("skybox.txt"))
 		{
 			skybox = new Skybox(in, "skybox.txt");
@@ -72,6 +87,26 @@ public class SkyboxPlugin extends Plugin
 	{
 		client.setSkyboxColor(0);
 		skybox = null;
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged e){
+		if (!"skybox".equalsIgnoreCase(e.getGroup()))
+			return;
+
+		if (e.getKey().equalsIgnoreCase("customSkyboxRegions")){
+			regions.clear();
+			if (e.getNewValue() == null)
+				return;
+			String[] splitted = e.getNewValue().split(",");
+			for (String s : splitted){
+				try {
+					regions.add(Integer.valueOf(s.strip()));
+				}
+				catch (NumberFormatException ignored){}
+			}
+			client.addChatMessage(ChatMessageType.ENGINE,"","Loaded "+regions.size()+" custom skybox regions","");
+		}
 	}
 
 	@Provides
@@ -110,8 +145,7 @@ public class SkyboxPlugin extends Plugin
 		}
 
 		int regionId = client.getLocalPlayer().getWorldLocation().getRegionID();
-		// TODO: config.useCustomColours() || regionId is in (parsed) config.customSkyboxRegions
-		if (config.useCustomColours()) {
+		if (config.useCustomColours() || regions.contains(regionId)) {
 			Color overrideColor = WorldPoint.getMirrorPoint(player.getWorldLocation(), true).getY() < Constants.OVERWORLD_MAX_Y
 					? config.customOverworldColor() : config.customOtherColor();
 			if (overrideColor != null) {
