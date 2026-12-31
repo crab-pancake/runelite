@@ -758,35 +758,6 @@ public class LayoutManager
 		}
 	}
 
-	// adjust the bank scroll position so that some items are always in view
-	private void scrollLayout(Layout l)
-	{
-		int pos = l.size() - 1;
-		while (pos >= 0 && l.getItemAtPos(pos) == -1)
-		{
-			--pos;
-		}
-
-		int rows = (pos + BANK_ITEMS_PER_ROW - 1) / BANK_ITEMS_PER_ROW;
-		int scrollY = rows * (BANK_ITEM_HEIGHT + BANK_ITEM_Y_PADDING);
-
-		Widget w = client.getWidget(InterfaceID.Bankmain.ITEMS);
-		if (scrollY < w.getScrollY())
-		{
-			int bankHeight = w.getHeight() / (BANK_ITEM_HEIGHT + BANK_ITEM_Y_PADDING);
-			rows -= bankHeight;
-			if (rows < 0)
-			{
-				rows = 0;
-			}
-			scrollY = rows * (BANK_ITEM_HEIGHT + BANK_ITEM_Y_PADDING);
-
-			log.debug("Adjusting tab scroll to {} from {}", scrollY, w.getScrollY());
-			w.setScrollY(scrollY);
-			client.setVarcIntValue(VarClientID.BANK_SCROLLPOS, scrollY);
-		}
-	}
-
 	private void resizeScrollbar(Layout l)
 	{
 		Widget container = client.getWidget(InterfaceID.Bankmain.ITEMS);
