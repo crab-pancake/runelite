@@ -53,6 +53,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.EnumComposition;
 import net.runelite.api.EnumID;
@@ -303,6 +304,47 @@ public class ClueScrollPlugin extends Plugin
 		}
 
 		previousChatboxText = client.getVarcStrValue(VarClientID.CHATINPUT);
+	}
+
+	@Subscribe
+	public void onVarClientIntChanged(VarClientIntChanged e){
+		if (e.getIndex() != VarClientID.MESLAYERMODE)
+			return;
+
+		if (client.getVarcIntValue(VarClientID.MESLAYERMODE) != 7)
+		{
+			return;
+		}
+
+		if (clue != null)
+		{
+			populateAnswer();
+		}
+	}
+
+	private void populateAnswer()
+	{
+		clientThread.invokeLater(() -> {
+			String answer;
+			if (clue instanceof AnagramClue && ((AnagramClue) clue).getAnswerProvider() != null)
+				answer = ((AnagramClue) clue).getAnswerProvider().apply(this);
+			else if (clue instanceof CipherClue && ((CipherClue) clue).getAnswer() != null)
+				answer = ((CipherClue) clue).getAnswer();
+			else if (clue instanceof CrypticClue && ((CrypticClue) clue).getAnswer() != null)
+				answer = ((CrypticClue) clue).getAnswer();
+			else
+				return;
+
+			for (Item item : client.getItemContainer(InventoryID.INV).getItems())
+			{
+				if (itemManager.getItemComposition(item.getId()).getName().contains("Challenge scroll"))
+				{
+					client.setVarcStrValue(VarClientID.MESLAYERINPUT, answer.replace(",", ""));
+					client.runScript(ScriptID.CHAT_TEXT_INPUT_REBUILD, "");
+					return;
+				}
+			}
+		});
 	}
 
 	@Override
@@ -757,36 +799,6 @@ public class ClueScrollPlugin extends Plugin
 			&& (chatDialogClueItem.getItemId() == ItemID.TRAIL_CLUE_BEGINNER || chatDialogClueItem.getItemId() == ItemID.TRAIL_CLUE_MASTER))
 		{
 			resetClue(false);
-		}
-
-		if (clue != null)
-		{
-			String answer;
-			if (clue instanceof AnagramClue && ((AnagramClue) clue).getAnswerProvider() != null)
-				answer = ((AnagramClue) clue).getAnswerProvider().apply(this);
-			else if (clue instanceof CipherClue && ((CipherClue) clue).getAnswer() != null)
-				answer = ((CipherClue) clue).getAnswer();
-			else if (clue instanceof CrypticClue && ((CrypticClue) clue).getAnswer() != null)
-				answer = ((CrypticClue) clue).getAnswer();
-			else
-				return;
-
-			clientThread.invokeAtTickEnd(() -> {
-				if (client.getVarcIntValue(VarClientID.MESLAYERMODE) != 7)
-				{
-					return;
-				}
-
-				for (Item item : client.getItemContainer(InventoryID.INV).getItems())
-				{
-					if (itemManager.getItemComposition(item.getId()).getName().contains("Challenge scroll"))
-					{
-						client.setVarcStrValue(VarClientID.MESLAYERINPUT, answer.replace(",", ""));
-						client.runScript(ScriptID.CHAT_TEXT_INPUT_REBUILD, "");
-						break;
-					}
-				}
-			});
 		}
 	}
 
@@ -1315,6 +1327,9 @@ public class ClueScrollPlugin extends Plugin
 				client.setVarcStrValue(VarClientID.CHATINPUT, "!" + emote.getName().replace(" ", "").toLowerCase());
 				client.runScript(73, -2147483640, -2147483639);
 			}
+		}
+		else {
+			populateAnswer();
 		}
 
 		updateOverlayMenuEntries();
