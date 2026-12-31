@@ -647,6 +647,9 @@ public class LayoutManager
 				}
 			}
 		}
+//		else if (event.getScriptId() == ScriptID.UPDATE_SCROLLBAR){
+//
+//		}
 	}
 
 	private void resetWidgets()
@@ -801,6 +804,7 @@ public class LayoutManager
 
 		clientThread.invokeLater(() ->
 		{
+			// TODO: onScriptPreFired only allow my own calls of update_scrollbar (if we have a tag tab open & scrollbar script is called on bankmain)
 			container.setScrollHeight(height);
 			client.runScript(ScriptID.UPDATE_SCROLLBAR,
 				InterfaceID.Bankmain.SCROLLBAR,
